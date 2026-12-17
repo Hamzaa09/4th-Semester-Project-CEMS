@@ -46,6 +46,9 @@ export default function AddProductForm({ onProductAdded }) {
       setPreview(null);
       if (onProductAdded) onProductAdded();
     }
+    if (createProductThunk.rejected) {
+      toast.error("Access Denied!");
+    }
   };
 
   const handleImageChange = (e) => {

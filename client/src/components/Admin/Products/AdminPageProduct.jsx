@@ -83,7 +83,7 @@ const AdminPageProduct = () => {
               </div>
 
               {/* Add Product Button */}
-              {user.role === "admin" && (
+              {(user.role === "admin" || user.role === "visitor-admin") && (
                 <button
                   onClick={handleToggleForm}
                   className={`flex items-center gap-2 px-5 py-2.5 font-semibold text-sm transition-all duration-200 ${showForm

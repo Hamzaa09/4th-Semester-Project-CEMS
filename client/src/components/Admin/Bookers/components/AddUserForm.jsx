@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { addUserThunk } from "../../../../../store/user/user.thunk";
 import { useDispatch } from "react-redux";
 import toast from "react-hot-toast";
@@ -7,14 +7,17 @@ import { User, Mail, Lock, Phone, UserCog, Upload, X } from "lucide-react";
 
 export default function AddUserForm({ onUserAdded }) {
   const [preview, setPreview] = useState(null);
+  const fileInputRef = useRef(null);
   const dispatch = useDispatch();
 
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    setError,
+    clearErrors,
     formState: { errors },
-    setValue
   } = useForm({
     defaultValues: {
       name: "",
@@ -27,43 +30,57 @@ export default function AddUserForm({ onUserAdded }) {
   });
 
   const onSubmit = async (data) => {
+    if (!data.image) {
+      setError("image", {
+        type: "required",
+        message: "Profile image is required",
+      });
+      return;
+    }
+
     const formData = new FormData();
     formData.append("fullName", data.name);
     formData.append("email", data.email);
     formData.append("password", data.password);
     formData.append("phoneNumber", data.phone);
     formData.append("role", data.role);
-    if (data.image[0]) formData.append("profilePic", data.image[0]);
+    formData.append("profilePic", data.image);
 
     const result = await dispatch(addUserThunk(formData));
 
     if (addUserThunk.fulfilled.match(result)) {
       toast.success("User Added!");
       reset();
-      setPreview(null);
+      clearPreview();
       onUserAdded();
+    }
+
+    if (addUserThunk.rejected) {
+      toast.error("Access Denied!");
     }
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (file) {
-      setPreview(URL.createObjectURL(file));
-
-      setValue("image", e.target.files, {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
-    }
+    setPreview(URL.createObjectURL(file));
+    setValue("image", file);
+    clearErrors("image");
   };
 
   const clearPreview = () => {
     setPreview(null);
+    setValue("image", null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
-  const inputClass = "mt-1.5 block w-full bg-gray-50 border border-gray-200 px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors";
-  const labelClass = "flex items-center gap-2 text-sm font-semibold text-gray-700";
+  const inputClass =
+    "mt-1.5 block w-full bg-gray-50 border border-gray-200 px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors";
+  const labelClass =
+    "flex items-center gap-2 text-sm font-semibold text-gray-700";
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -120,7 +137,9 @@ export default function AddUserForm({ onUserAdded }) {
             className={inputClass}
           />
           {errors.password && (
-            <p className="text-red-600 text-xs mt-1.5">{errors.password.message}</p>
+            <p className="text-red-600 text-xs mt-1.5">
+              {errors.password.message}
+            </p>
           )}
         </div>
 
@@ -170,15 +189,12 @@ export default function AddUserForm({ onUserAdded }) {
           </label>
           <div className="mt-1.5">
             {!preview ? (
-              <label className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-200 bg-gray-50 cursor-pointer hover:bg-gray-100 hover:border-emerald-300 transition-colors">
+              <label
+                htmlFor="profile-image-upload"
+                className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-200 bg-gray-50 cursor-pointer hover:bg-gray-100 hover:border-emerald-300 transition-colors"
+              >
                 <Upload className="w-6 h-6 text-gray-400 mb-1" />
                 <span className="text-xs text-gray-500">Click to upload</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
               </label>
             ) : (
               <div className="relative inline-block">
@@ -196,7 +212,19 @@ export default function AddUserForm({ onUserAdded }) {
                 </button>
               </div>
             )}
+
+            <input
+              ref={fileInputRef}
+              id="profile-image-upload"
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="hidden"
+            />
           </div>
+          {errors.image && (
+            <p className="text-red-600 text-xs mt-1.5">{errors.image.message}</p>
+          )}
         </div>
       </div>
 

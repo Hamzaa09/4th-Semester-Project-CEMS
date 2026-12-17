@@ -28,7 +28,7 @@ const SupplierPage = () => {
     dispatch(getOrderThunk({ booker: false, id: user._id }));
   }, [dispatch, user]);
 
-  const deliveredCount = filteredOrders.length
+  const deliveredCount = filteredOrders?.length
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -85,7 +85,7 @@ const SupplierPage = () => {
 
           {/* Orders Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filteredOrders && filteredOrders.length > 0 ? (
+            {filteredOrders && filteredOrders?.length > 0 ? (
               filteredOrders.map((order) => (
                 <div
                   key={order._id}

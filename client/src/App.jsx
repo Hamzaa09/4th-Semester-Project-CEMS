@@ -27,9 +27,12 @@ const Spinner = () => (
 
 const getRoleRedirect = (role) => {
   const redirectMap = {
-    admin: "/dashboard",
-    booker: "/booker/all-products",
-    supplier: "/supplier/products",
+    "visitor-admin": "/dashboard",
+    "visitor-booker": "/booker/all-products",
+    "visitor-supplier": "/supplier/products",
+    "admin": "/dashboard",
+    "booker": "/booker/all-products",
+    "supplier": "/supplier/products",
   };
   return redirectMap[role] || "/";
 };
@@ -58,7 +61,7 @@ function App() {
               }
             />
 
-            <Route element={<RoleBasedLayout allowedRoles={["admin"]} />}>
+            <Route element={<RoleBasedLayout allowedRoles={["admin", "visitor-admin"]} />}>
               <Route path="/dashboard" element={<MainPage />} />
               <Route path="/orders" element={<OrdersMainPage />} />
               <Route path="/bookers" element={<BookersMainPage />} />
@@ -66,21 +69,21 @@ function App() {
               <Route path="/products" element={<AdminPageProduct />} />
             </Route>
 
-            <Route element={<RoleBasedLayout allowedRoles={["booker", "admin"]} />}>
+            <Route element={<RoleBasedLayout allowedRoles={["booker", "admin", "visitor-booker"]} />}>
               <Route path="/booker/all-products" element={<AdminPageProduct />} />
               <Route path="/booker/create-order" element={<BookersCreateOrderPage />} />
               <Route path="/booker/get-my-orders" element={<BookersAllOrders />} />
               <Route path="/booker/single-product/:id" element={<OrderDetail />} />
             </Route>
 
-            <Route element={<RoleBasedLayout allowedRoles={["supplier"]} />}>
+            <Route element={<RoleBasedLayout allowedRoles={["supplier", "visitor-supplier"]} />}>
               <Route path="/supplier/products" element={<SupplierPage />} />
               <Route path="/supplier/delivered-products" element={<SupplierDeliveredProductsPage />} />
             </Route>
 
             <Route path="/success" element={<Success />}></Route>
             <Route path="/cancel" element={<Cancel />}></Route>
-            {/* <Route path="*" element={<Navigate to="/" replace />} /> */}
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
       </BrowserRouter>

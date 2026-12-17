@@ -62,7 +62,7 @@ const SideBar = ({ name, isOpen, onClose }) => {
           {/* Navigation */}
           <nav className="flex-1 overflow-y-auto p-3">
             {/* Admin links */}
-            {user?.role === "admin" && (
+            {(user?.role === "admin" || user?.role === "visitor-admin") && (
               <div className="space-y-1">
                 <SectionLabel>Main Menu</SectionLabel>
                 <Link to="/dashboard" className={linkClass("home")} onClick={onClose}>
@@ -91,7 +91,7 @@ const SideBar = ({ name, isOpen, onClose }) => {
             )}
 
             {/* Booker links */}
-            {user?.role === "booker" && (
+            {(user?.role === "booker" || user?.role === "visitor-booker") && (
               <div className="space-y-1">
                 <SectionLabel>Menu</SectionLabel>
                 <Link to="/products" className={linkClass("products")} onClick={onClose}>
@@ -110,7 +110,7 @@ const SideBar = ({ name, isOpen, onClose }) => {
             )}
 
             {/* Supplier links */}
-            {user?.role === "supplier" && (
+            {(user?.role === "supplier" || user?.role === "visitor-supplier") && (
               <div className="space-y-1">
                 <SectionLabel>Orders</SectionLabel>
                 <Link to="/supplier/products" className={linkClass("queue-products")} onClick={onClose}>

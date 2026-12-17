@@ -228,7 +228,7 @@ export const updateOrder = async (req, res) => {
 export const updateStatus = async (req, res, next) => {
   try {
     const { order_id } = req.params;
-    const { status } = req.body;
+    const { status, order } = req.body;
 
     if (!status) {
       return res.status(400).json({
@@ -237,26 +237,30 @@ export const updateStatus = async (req, res, next) => {
       });
     }
 
-    const order = await OrderModel.findByIdAndUpdate(
+    const Order = await OrderModel.findByIdAndUpdate(
       order_id,
       { status },
       { new: true },
     );
 
-    if (!order) {
+    if (!Order) {
       return res.status(404).json({
         success: false,
         message: "Order not found",
       });
     }
 
+    const orders = await OrderModel.find({
+      supplier_id: Order.supplier_id,
+    }).sort({ createdAt: -1 });
+
     res.status(200).json({
       success: true,
       message: "Order status updated successfully!",
-      order,
+      orders,
     });
   } catch (error) {
-    return res.json({
+    return res.status(500).json({
       success: false,
       message: "Internal Server Error",
     });

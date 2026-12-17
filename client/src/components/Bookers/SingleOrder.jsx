@@ -1,9 +1,12 @@
 import React from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { FiPackage, FiCalendar, FiHash, FiShoppingBag, FiCheckCircle, FiClock, FiTruck } from "react-icons/fi";
+import toast from "react-hot-toast";
+import { updateOrderStatusThunk } from "../../../store/order/order.thunk";
 
 const SingleOrder = ({ order, handleSubmit }) => {
   const { user } = useSelector((state) => state.userSlice);
+  const dispatch = useDispatch()
 
   const getStatusConfig = (status) => {
     switch (status?.toLowerCase()) {
@@ -28,6 +31,17 @@ const SingleOrder = ({ order, handleSubmit }) => {
   };
 
   const statusConfig = getStatusConfig(order.status);
+
+  const handleMarkAsDelivered = async () => {
+    const result = await dispatch(updateOrderStatusThunk(order));
+
+    if (updateOrderStatusThunk.fulfilled.match(result)) {
+      toast.success("Marked As Delivered!");
+    } else if (updateOrderStatusThunk.rejected.match(result)) {
+      toast.error(result.payload || "Access Denied!");
+    }
+  };
+
 
   return (
     <div className="group h-full">
@@ -97,11 +111,12 @@ const SingleOrder = ({ order, handleSubmit }) => {
                 Rs. {order.total_price?.toLocaleString() || "0"}
               </p>
             </div>
-            {user?.role === "supplier" && order.status === "processing" && (
+            {(user?.role === "supplier" || user?.role === "visitor-supplier") && order.status === "processing" && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleSubmit && handleSubmit();
+                  handleSubmit ? handleSubmit() :
+                    handleMarkAsDelivered()
                 }}
                 className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 transition-colors"
               >

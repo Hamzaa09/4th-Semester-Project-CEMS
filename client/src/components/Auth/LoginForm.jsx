@@ -28,9 +28,9 @@ export default function LoginForm() {
     const result = await dispatch(loginUserThunk(data));
 
     if (loginUserThunk.fulfilled.match(result)) {
-      if (result.payload.user.role === "admin") navigate("/dashboard");
-      if (result.payload.user.role === "booker") navigate("/booker/create-order");
-      if (result.payload.user.role === "supplier")
+      if (result.payload?.user?.role?.includes("admin")) navigate("/dashboard");
+      if (result.payload?.user?.role?.includes("booker")) navigate("/booker/create-order");
+      if (result.payload?.user?.role?.includes("supplier"))
         navigate("/supplier/products");
     } else {
       toast.error("Invalid Credentials!");

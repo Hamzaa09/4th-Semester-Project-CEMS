@@ -4,7 +4,7 @@ import { UserModel } from "../model/user.model.js";
 
 const isAdmin = async (req, res, next) => {
   try {
-    const user = await UserModel.findById(req._id); // ← from isAuthenticated
+    const user = await UserModel.findById(req._id);
 
     if (!user || user.role !== "admin") {
       return res.status(403).json({

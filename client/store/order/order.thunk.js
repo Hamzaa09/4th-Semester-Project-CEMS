@@ -10,7 +10,7 @@ export const placeOrderThunk = createAsyncThunk(
     } catch (err) {
       return rejectWithValue(err?.response?.data || "Server Error");
     }
-  }
+  },
 );
 
 export const getOrderThunk = createAsyncThunk(
@@ -18,13 +18,13 @@ export const getOrderThunk = createAsyncThunk(
   async ({ booker, id }, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.get(
-        `/orders/get-all-orders?booker=${booker}&id=${id}`
+        `/orders/get-all-orders?booker=${booker}&id=${id}`,
       );
       return response.data;
     } catch (err) {
       return rejectWithValue(err?.response?.data || "Server Error");
     }
-  }
+  },
 );
 
 export const getOrderAdminThunk = createAsyncThunk(
@@ -36,7 +36,7 @@ export const getOrderAdminThunk = createAsyncThunk(
     } catch (err) {
       return rejectWithValue(err?.response?.data || "Server Error");
     }
-  }
+  },
 );
 
 export const getSingleOrderThunk = createAsyncThunk(
@@ -48,22 +48,23 @@ export const getSingleOrderThunk = createAsyncThunk(
     } catch (err) {
       return rejectWithValue(err?.response?.data || "Server Error");
     }
-  }
+  },
 );
 
 export const updateOrderStatusThunk = createAsyncThunk(
   "/orders/update-order-status/:order_id",
-  async ({ id }, { rejectWithValue }) => {
+  async (order, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.put(
-        `/orders/update-order-status/${id}`,
+        `/orders/update-order-status/${order._id}`,
         {
           status: "delivered",
-        }
+          order,
+        },
       );
       return response.data;
     } catch (err) {
       return rejectWithValue(err?.response?.data || "Server Error");
     }
-  }
+  },
 );

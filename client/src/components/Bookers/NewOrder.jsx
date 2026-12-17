@@ -82,7 +82,7 @@ const NewOrder = () => {
         reset();
         navigate("/booker/get-my-orders");
       } else {
-        toast.error("Failed to place order!");
+        toast.error(res.payload?.message || "Failed to place order!");
       }
     } else {
       try {
@@ -106,8 +106,14 @@ const NewOrder = () => {
         const response = await axiosInstance.post("/stripe/payment", data);
         window.location.href = response.data.url;
       } catch (err) {
-        toast.error("Payment failed. Please try again.");
-        console.error(err);
+        const status = err.response?.status;
+        const message = err.response?.data?.message;
+
+        if (status === 403) {
+          toast.error("Access Denied");
+        } else {
+          toast.error(message || "Payment failed. Please try again.");
+        }
       }
     }
   };
@@ -159,11 +165,10 @@ const NewOrder = () => {
                     {...register(field.name, {
                       required: `${field.label} is required`,
                     })}
-                    className={`w-full border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all ${
-                      errors[field.name]
-                        ? "border-red-400 bg-red-50"
-                        : "border-gray-300"
-                    }`}
+                    className={`w-full border px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all ${errors[field.name]
+                      ? "border-red-400 bg-red-50"
+                      : "border-gray-300"
+                      }`}
                   />
                   {errors[field.name] && (
                     <p className="text-red-500 text-xs mt-1">
@@ -185,11 +190,10 @@ const NewOrder = () => {
               {...register("payment_type", {
                 required: "Payment method is required",
               })}
-              className={`w-full border px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all ${
-                errors.payment_type
-                  ? "border-red-400 bg-red-50"
-                  : "border-gray-300"
-              }`}
+              className={`w-full border px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all ${errors.payment_type
+                ? "border-red-400 bg-red-50"
+                : "border-gray-300"
+                }`}
             >
               <option value="">Select Payment Method</option>
               <option value="cod">Cash on Delivery</option>
